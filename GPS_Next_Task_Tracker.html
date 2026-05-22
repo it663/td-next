@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TD Next — Task Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+ 
+<!-- ============ HEADER ============ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-label="TD Next logo">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- D (red ring) -->
+          <path d="M 95 30 L 132 30 A 70 70 0 0 1 132 170 L 95 170 L 95 145 L 127 145 A 45 45 0 0 0 127 55 L 95 55 Z" fill="#DC2626"/>
+          <!-- T (navy) horizontal bar -->
+          <rect x="20" y="55" width="115" height="28" fill="#1E3A8A"/>
+          <!-- T (navy) vertical stem -->
+          <rect x="65" y="55" width="32" height="120" fill="#1E3A8A"/>
+          <!-- NEXT label inside D opening -->
+          <text x="105" y="115" font-family="Arial Black, Arial, sans-serif" font-size="22" font-weight="900" fill="#DC2626" letter-spacing="-0.5">NEXT</text>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>TD Next — Task Tracker</h1>
+        <p>บริษัท ทีดี เน็กซ์ จำกัด · ติดตามงานเสร็จแล้ว / กำลังทำ / วางแผนในอนาคต</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="drive-status" id="driveStatus"></div>
+      <button class="btn btn-ghost" id="exportBtn" title="ส่งออกข้อมูล">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+      <button class="btn btn-ghost" id="importBtn" title="นำเข้าข้อมูล">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import
+      </button>
+      <input type="file" id="importInput" accept="application/json" style="display:none">
+      <button class="btn btn-primary" id="addBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        เพิ่มงาน
+      </button>
+    </div>
+  </div>
+</header>
+ 
+<!-- ============ STATS ============ -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="lbl">งานทั้งหมด</div>
+    <div class="val" id="statTotal">0</div>
+  </div>
+  <div class="stat done">
+    <div class="lbl">เสร็จแล้ว</div>
+    <div class="val" id="statDone">0</div>
+  </div>
+  <div class="stat progress">
+    <div class="lbl">กำลังดำเนินการ</div>
+    <div class="val" id="statProgress">0</div>
+  </div>
+  <div class="stat future">
+    <div class="lbl">วางแผนในอนาคต</div>
+    <div class="val" id="statFuture">0</div>
+  </div>
+</div>
+ 
+<!-- ============ TOOLBAR ============ -->
+<div class="toolbar">
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" class="search-input" id="searchInput" placeholder="ค้นหางาน, ผู้รับผิดชอบ, รายละเอียด...">
+  </div>
+  <div class="filter-chips" id="priorityFilters">
+    <div class="chip active" data-priority="all">ทุก Priority</div>
+    <div class="chip" data-priority="high">สูง</div>
+    <div class="chip" data-priority="med">กลาง</div>
+    <div class="chip" data-priority="low">ต่ำ</div>
+  </div>
+  <div class="view-toggle" id="viewToggle">
+    <button type="button" data-view="board" class="active" title="มุมมอง Kanban">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="11" rx="1"/></svg>
+      Board
+    </button>
+    <button type="button" data-view="timeline" title="มุมมอง Timeline / Gantt">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="7" y1="12" x2="18" y2="12"/><line x1="5" y1="18" x2="14" y2="18"/></svg>
+      Timeline
+    </button>
+  </div>
+</div>
+ 
+<!-- Team filter (auto-populated from owner field) -->
+<div class="filter-row" id="teamFilterRow">
+  <div class="filter-row-label">ทีม</div>
+  <div class="team-chips" id="teamFilters"></div>
+</div>
+ 
+<!-- ============ BOARD ============ -->
+<main class="board">
+  <section class="column col-progress" data-status="progress">
+    <div class="col-head">
+      <div class="col-title">
+        <span class="col-pill"></span>
+        <span>กำลังดำเนินการ</span>
+        <span class="col-count" id="countProgress">0</span>
+      </div>
+      <button class="col-add" data-status="progress" title="เพิ่มงานในคอลัมน์นี้">+</button>
+    </div>
+    <div class="col-body" id="colProgress" data-status="progress"></div>
+  </section>
+ 
+  <section class="column col-done" data-status="done">
+    <div class="col-head">
+      <div class="col-title">
+        <span class="col-pill"></span>
+        <span>เสร็จแล้ว</span>
+        <span class="col-count" id="countDone">0</span>
+      </div>
+      <button class="col-add" data-status="done" title="เพิ่มงานในคอลัมน์นี้">+</button>
+    </div>
+    <div class="col-body" id="colDone" data-status="done"></div>
+  </section>
+ 
+  <section class="column col-future" data-status="future">
+    <div class="col-head">
+      <div class="col-title">
+        <span class="col-pill"></span>
+        <span>วางแผนในอนาคต</span>
+        <span class="col-count" id="countFuture">0</span>
+      </div>
+      <button class="col-add" data-status="future" title="เพิ่มงานในคอลัมน์นี้">+</button>
+    </div>
+    <div class="col-body" id="colFuture" data-status="future"></div>
+  </section>
+</main>
+
+<!-- ============ TIMELINE ============ -->
+<section class="timeline" id="timelineView">
+  <div class="timeline-wrap">
+    <div class="timeline-toolbar">
+      <div class="timeline-legend">
+        <span class="timeline-legend-item"><span class="timeline-legend-swatch s-done"></span>เสร็จแล้ว</span>
+        <span class="timeline-legend-item"><span class="timeline-legend-swatch s-progress"></span>กำลังดำเนินการ</span>
+        <span class="timeline-legend-item"><span class="timeline-legend-swatch s-future"></span>วางแผนในอนาคต</span>
+      </div>
+      <div class="timeline-scale-toggle" id="timelineScaleToggle">
+        <button type="button" data-scale="day" class="active">รายวัน</button>
+        <button type="button" data-scale="week">รายสัปดาห์</button>
+        <button type="button" data-scale="month">รายเดือน</button>
+      </div>
+    </div>
+    <div class="timeline-hint">เรียงตามวันเริ่ม · คลิกที่ชื่องานหรือ bar เพื่อแก้ไข · ลากแนวนอนเพื่อเลื่อนช่วงเวลา</div>
+    <div class="timeline-scroll" id="timelineScroll">
+      <div class="timeline-content" id="timelineContent"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal" role="dialog" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">เพิ่มงานใหม่</h3>
+      <div class="modal-tabs" id="modalTabs" style="display:none;">
+        <button type="button" class="modal-tab active" data-tab="preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Preview
+        </button>
+        <button type="button" class="modal-tab" data-tab="edit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          แก้ไข
+        </button>
+      </div>
+      <button class="modal-close" id="modalClose" aria-label="ปิด">×</button>
+    </div>
+
+    <!-- Preview pane -->
+    <div class="modal-pane" data-tab="preview">
+      <div class="modal-body">
+        <div class="preview-content" id="previewContent"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger btn-sm" id="previewDeleteBtn">ลบงาน</button>
+        <div class="right">
+          <button type="button" class="btn btn-secondary" id="previewCloseBtn">ปิด</button>
+          <button type="button" class="btn btn-primary" id="previewEditBtn">แก้ไขงาน</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit pane (form) -->
+    <form id="taskForm" class="modal-pane active" data-tab="edit">
+      <div class="modal-body">
+        <div class="form-toolbar" id="formToolbar" style="display:none;">
+          <button type="button" class="clear-form-btn" id="clearFormBtn" title="ล้างทุกช่องยกเว้นชื่องาน">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            ล้างข้อมูล
+          </button>
+        </div>
+        <div class="field">
+          <label for="title">ชื่องาน *</label>
+          <input type="text" id="title" name="title" required maxlength="120" placeholder="เช่น Deploy GPS unit ที่สนามทำการ A">
+        </div>
+        <div class="field">
+          <label>รูปภาพ <span style="color:var(--muted);font-weight:500;">(สูงสุด 10 รูป)</span></label>
+          <div class="image-upload-area">
+            <label class="image-upload-btn" for="imageInput">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              เลือกรูปภาพ
+            </label>
+            <span class="image-upload-hint">หรือลากไฟล์มาวาง</span>
+            <input type="file" id="imageInput" accept="image/*" multiple style="display:none;">
+            <div class="image-carousel" id="imageCarousel"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="description">รายละเอียด</label>
+          <textarea id="description" name="description" maxlength="500" placeholder="คำอธิบายสั้นๆ ของงาน..."></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="status">สถานะ</label>
+            <select id="status" name="status">
+              <option value="progress">กำลังดำเนินการ</option>
+              <option value="done">เสร็จแล้ว</option>
+              <option value="future">วางแผนในอนาคต</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority">
+              <option value="med">กลาง</option>
+              <option value="high">สูง</option>
+              <option value="low">ต่ำ</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>ทีม <span style="color:var(--muted);font-weight:500;">(เลือกได้หลายทีม)</span></label>
+          <div class="team-checkboxes" id="ownerCheckboxes"></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="start">วันเริ่มต้น</label>
+            <input type="date" id="start" name="start">
+          </div>
+          <div class="field">
+            <label for="due">กำหนดเสร็จ</label>
+            <input type="date" id="due" name="due">
+          </div>
+        </div>
+        <div class="field">
+          <label for="url">URL / ลิงก์ <span style="color:var(--muted);font-weight:500;">(ไม่บังคับ)</span></label>
+          <input type="url" id="url" name="url" maxlength="500" placeholder="https://...">
+        </div>
+        <div class="field">
+          <label for="notes">หมายเหตุ</label>
+          <textarea id="notes" name="notes" maxlength="500" placeholder="ข้อสังเกต, ปัญหาที่พบ, update ล่าสุด, การประสานงาน..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger btn-sm" id="deleteBtn" style="display:none;">ลบงาน</button>
+        <div class="right">
+          <button type="button" class="btn btn-secondary" id="cancelBtn">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">บันทึก</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+ 
+<!-- ============ LIGHTBOX ============ -->
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <img src="" alt="">
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+ 
+<script src="js/state.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/images.js"></script>
+<script src="js/app.js"></script>
+ 
+</body>
+</html>

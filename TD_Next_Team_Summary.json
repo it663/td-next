@@ -1,0 +1,52 @@
+[
+  {
+    "id": "team_gps",
+    "title": "ทีมช่าง GPS — สรุปรอบนี้",
+    "description": "8 งาน · เสร็จสมบูรณ์ 100%",
+    "status": "done",
+    "priority": "med",
+    "owner": "ช่าง GPS",
+    "due": "",
+    "notes": "งานหลัก: ซื้ออุปกรณ์ติดตั้ง · ทดสอบ PTO รถดั้ม/รถขุด · ติดตั้ง PTO เขาวง · แก้สัญญาณกล่อง · ติดตั้ง ibutton set · ติดตั้ง GPS เทสซิมโรมมิ่งที่เซโปน · ถอด GPS ME-021"
+  },
+  {
+    "id": "team_engineer",
+    "title": "ทีมวิศวกรซอฟแวร์ — สรุปรอบนี้",
+    "description": "20 งาน · ความคืบหน้า 75%",
+    "status": "progress",
+    "priority": "high",
+    "owner": "วิศวกรซอฟแวร์",
+    "due": "",
+    "notes": "ค้างดำเนินการ: ตามเรื่องซิมโรมมิ่ง AIS · ขอซิมส่ง SMS · ประสาน 450 ซิม AIS · คาลิเบรตน้ำมันรถ · ทำซอฟแวร์บริหารช่าง GPS · ทำหนังสือสัญญาเช่า · ประสาน กสทช./ขนส่ง · เทสสัญญาณซิมโรมมิ่ง"
+  },
+  {
+    "id": "team_programmer",
+    "title": "ทีม Programmer — สรุปรอบนี้",
+    "description": "7 งาน · ความคืบหน้า 85.71%",
+    "status": "progress",
+    "priority": "high",
+    "owner": "Programmer",
+    "due": "",
+    "notes": "เสร็จ: ชั่วโมงคนขับ · ความเร็ว/ความปลอดภัย · นับเที่ยว · ตรวจจับการจอดแช่ · ติดตามย้อนหลัง / ค้าง: มอนิเตอร์น้ำมันผิดปกติ · ทำแอปบนมือถือ"
+  },
+  {
+    "id": "team_purchase",
+    "title": "ทีม Purchasing Department — สรุปรอบนี้",
+    "description": "3 งาน · ความคืบหน้า 100%",
+    "status": "done",
+    "priority": "med",
+    "owner": "Purchasing Department",
+    "due": "",
+    "notes": "สั่งซื้อกล่อง GPS 426 SET (VT 200 L, Relay 12-24V, ibutton, Buzzer) · MSR605X Card Reader Writer · สติกเกอร์กันน้ำวอย"
+  },
+  {
+    "id": "team_support",
+    "title": "ทีม Support and Network — สรุปรอบนี้",
+    "description": "6 งาน · ความคืบหน้า 83.33%",
+    "status": "progress",
+    "priority": "med",
+    "owner": "support and network",
+    "due": "",
+    "notes": "ค้างดำเนินการ: ประสานซื้อ Ibutton reader 300 ชิ้น · ประสานเพรชเชอร์สวิตซ์ · ประสาน กสทช./ขนส่ง · เรียนการจัดการสต๊อกจากพี่ GP/แอน"
+  }
+]
